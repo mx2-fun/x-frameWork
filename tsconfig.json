@@ -6,6 +6,17 @@
         "types": [
             "node",
             "@cocos/creator-types/editor",
-        ]
-    }
+        ],
+        "strict": true,
+        "moduleResolution": "node",
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+        "resolveJsonModule": true,
+        "experimentalDecorators": true,
+        "isolatedModules": true,
+    },
+    "exclude": [
+        "assets/**/*"
+    ]
 }
