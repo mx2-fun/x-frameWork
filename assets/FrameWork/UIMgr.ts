@@ -1,10 +1,7 @@
 import { _decorator, Component, director, js, Node, Vec3, view } from 'cc';
 import { Singleton } from "./Singleton";
 import { ResMgr } from './ResMgr';
-import { UIBase } from '../UI/Base/UIBase';
 import { Log } from './LogMgr';
-import { UILayer } from '../Game/Generic/GameEnum';
-import { UITip } from '../UI/UITip';
 const { ccclass, property } = _decorator;
 
 @ccclass('UIMgr')

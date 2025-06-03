@@ -1,8 +1,7 @@
 import { _decorator, Component, JsonAsset, Node } from 'cc';
 import { Singleton } from './Singleton';
 const { ccclass, property } = _decorator;
-import * as cfg from "../Config/schema";
-import { BaseCache } from '../Game/Cache/BaseCache';
+
 
 /**
  * 缓存管理器

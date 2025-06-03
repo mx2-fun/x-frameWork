@@ -1,33 +1,33 @@
-import { dev } from "cc/userland/macro";
+import { DEV } from "cc/env";
 
 export class Log {
 
     public static log(...args: any[]): void {
-        if (dev) {
+        if (DEV) {
             console.log(...args);
         }
     }
 
     public static warn(...args: any[]): void {
-        if (dev) {
+        if (DEV) {
             console.warn(...args);
         }
     }
 
     public static error(...args: any[]): void {
-        if (dev) {
+        if (DEV) {
             console.error(...args);
         }
     }
 
     public static time(title: string): void {
-        if (dev) {
+        if (DEV) {
             console.time(`${title}`);
         }
     }
 
     public static timeEnd(title: string): void {
-        if (dev) {
+        if (DEV) {
             console.timeEnd(`${title}`);
         }
     }

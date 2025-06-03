@@ -1,5 +1,5 @@
-import { ICacheData } from "../../FrameWork/CacheMgr";
-import { Log } from "../../FrameWork/LogMgr";
+import { ICacheData } from "../FrameWork/CacheMgr";
+import { Log } from "../FrameWork/LogMgr";
 
 export abstract class BaseCache<K, T> implements ICacheData {
     readonly name = this.constructor.name; 
