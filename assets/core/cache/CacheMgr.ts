@@ -1,9 +1,10 @@
+import { Singleton } from "../base/Singleton";
 import { ICacheData } from "./BaseCache";
 
 /**
  * 缓存管理器
  */
-export class CacheMgr {
+export class CacheMgr extends Singleton {
 
     _cacheMap: Map<string, ICacheData> = new Map(); //缓存数据集合<缓存名，缓存数据>
 

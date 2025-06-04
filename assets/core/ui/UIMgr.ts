@@ -1,54 +1,67 @@
-// import { _decorator, Component, director, js, Node, Vec3, view } from 'cc';
-// import { Singleton } from "../base/Singleton";
-// import { Log } from '../log/LogMgr';
-// import { BaseUI } from './BaseUI';
-// import { ResMgr } from '../res/ResMgr';
-// const { ccclass, property } = _decorator;
+import { _decorator, Component, director, js, Node, Vec3, view } from 'cc';
+import { Singleton } from '../base/Singleton';
+import { Log } from '../log/Log';
+import { IResourceLoader } from '../res/IResourceLoader';
+import { UIBase } from './UIBase';
 
-// @ccclass('UIMgr')
-// export class UIMgr extends Singleton {
+const { ccclass, property } = _decorator;
 
-//     private m_layers: Node[] = [];
+export enum UILayer {
+    UI = 0, //UI层
+    Popup = 1, //弹窗层
+    Toast = 2, //提示层
+    Loading = 3, //加载层
+    Top = 4, //顶层
+}
 
-//     constructor(layers: Node[]) {
-//         super();
-//         this.m_layers = layers;
-//     }
+@ccclass('UIMgr')
+export class UIMgr extends Singleton {
+    private m_resLoader: IResourceLoader;
+    private m_layers: Node[] = [];
 
-//     public ShowUI(uiPath: string, args?: any, layer?: number): void {
-//         ResMgr.getIns().loadUI(uiPath, null, (ui: Node) => {
-//             if (ui == null) {
-//                 Log.error("UI加载失败！", uiPath);
-//                 return;
-//             }
+    constructor(layers: Node[]) {
+        super();
+        this.m_layers = layers;
+    }
 
-//             //UI组件添加
-//             let uiCom: BaseUI = null;
-//             if (js.getClassByName(ui.name)) {
-//                 uiCom = ui.addComponent(ui.name) as BaseUI;
-//             }
+    public Inject(resLoader: IResourceLoader): void {
+        this.m_resLoader = resLoader;
+    }
 
-//             if (uiCom) {
-//                 uiCom.init();
-//                 uiCom.initView(args);
-//             }
+    public ShowUI(uiPath: string, args?: any, layer?: number): void {
+        this.m_resLoader.loadUI(uiPath, null, (ui: Node) => {
+            if (ui == null) {
+                Log.error("UI加载失败！", uiPath);
+                return;
+            }
 
-//             let uiRoot = this.m_layers[UILayer.UI];
-//             if (layer) {
-//                 uiRoot = this.m_layers[layer];
-//             }
-//             uiRoot.addChild(ui);
-//         });
-//     }
+            //UI组件添加
+            let uiCom: UIBase = null;
+            if (js.getClassByName(ui.name)) {
+                uiCom = ui.addComponent(ui.name) as UIBase;
+            }
 
-//     //浮动文字
-//     public ShowSceneText(content: string) {
-//         this.ShowText(content, null, {
-//             fadeInDuration: 0.1,
-//             delayTime: 2,
-//             fadeOutDuration: 0.1,
-//         });
-//     }
+            if (uiCom) {
+                uiCom.init();
+                uiCom.initView(args);
+            }
+
+            let uiRoot = this.m_layers[UILayer.UI];
+            if (layer) {
+                uiRoot = this.m_layers[layer];
+            }
+            uiRoot.addChild(ui);
+        });
+    }
+
+    // //浮动文字
+    // public ShowSceneText(content: string) {
+    //     this.ShowText(content, null, {
+    //         fadeInDuration: 0.1,
+    //         delayTime: 2,
+    //         fadeOutDuration: 0.1,
+    //     });
+    // }
 
 //     /**
 //  * 弹出小墨条
@@ -80,21 +93,21 @@
 //         return uiCom;
 //     }
 
-//     public ShowTip(uiPath: string, args?: any): Promise<UITip> {
-//         return new Promise((resolve, reject) => {
-//             ResMgr.getIns().loadUI(uiPath, null, (ui: Node) => {
-//                 if (ui == null) {
-//                     Log.error("UI加载失败！", uiPath);
-//                     return;
-//                 }
+    // public ShowTip(uiPath: string, args?: any): Promise<UITip> {
+    //     return new Promise((resolve, reject) => {
+    //         this.m_resLoader.loadUI(uiPath, null, (ui: Node) => {
+    //             if (ui == null) {
+    //                 Log.error("UI加载失败！", uiPath);
+    //                 return;
+    //             }
 
-//                 // 设置父节点
-//                 let uiRoot = director.getScene().getChildByName("Canvas");
-//                 uiRoot.addChild(ui);
+    //             // 设置父节点
+    //             let uiRoot = director.getScene().getChildByName("Canvas");
+    //             uiRoot.addChild(ui);
 
-//                 let uiCom: UITip = ui.getComponent(UITip);
-//                 resolve(uiCom);
-//             });
-//         });
-//     }
-// }
+    //             let uiCom: UITip = ui.getComponent(UITip);
+    //             resolve(uiCom);
+    //         });
+    //     });
+    // }
+}

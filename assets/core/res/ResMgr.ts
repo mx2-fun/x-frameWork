@@ -1,166 +1,168 @@
-// import { _decorator, assetManager, Component, gfx, instantiate, Node, Prefab, Sprite, SpriteAtlas, Texture2D } from 'cc';
-// import { Singleton } from '../base/Singleton';
-// import { Log } from '../log/LogMgr';
-// import { ResTracker } from './ResTracker';
-// const { ccclass, property } = _decorator;
+import { _decorator, assetManager, Component, gfx, instantiate, Node, Prefab, Sprite, SpriteAtlas, Texture2D } from 'cc';
+import { Singleton } from '../base/Singleton';
+import { Log } from '../log/Log';
+import { ResTracker } from './ResTracker';
+import { IResourceLoader } from './IResourceLoader';
+const { ccclass, property } = _decorator;
 
-// /**
-//  * 资源管理器
-//  * 功能：
-//  * 1. 加载资源
-//  * 2. 加载UI
-//  */
-// @ccclass('ResMgr')
-// export class ResMgr extends Singleton {
+/**
+ * cc资源管理器
+ * 功能：
+ * 1. 加载资源
+ * 2. 加载UI
+ * 3. 资源管理
+ */
+@ccclass('ResMgr')
+export class ResMgr extends Singleton implements IResourceLoader{
 
-//     public loadRes(bName: string, resPath: string, callback: Function) {
-//         assetManager.loadBundle(bName, (err, bundle) => {
-//             if (err) {
-//                 Log.error(err);
-//                 return;
-//             }
-//             bundle.load(resPath, (err, asset) => {
-//                 if (err) {
-//                     Log.error(err);
-//                     return;
-//                 }
-//                 callback.apply(this, asset);
-//             });
-//         });
-//     }
+    public loadRes(bName: string, resPath: string, callback: Function) {
+        assetManager.loadBundle(bName, (err, bundle) => {
+            if (err) {
+                Log.error(err);
+                return;
+            }
+            bundle.load(resPath, (err, asset) => {
+                if (err) {
+                    Log.error(err);
+                    return;
+                }
+                callback.apply(this, asset);
+            });
+        });
+    }
 
-//     public async loadUI(uiPath: string, args?: any, callback?: Function): Promise<void> {
-//         return new Promise((resolve, reject) => {
-//             const bundle = assetManager.getBundle("Res");
-//             if (!bundle) {
-//                 assetManager.loadBundle("Res", (err, bundle) => {
-//                     if (err) {
-//                         Log.error(err);
-//                         reject();
-//                         return;
-//                     }
+    public async loadUI(uiPath: string, args?: any, callback?: Function): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const bundle = assetManager.getBundle("Res");
+            if (!bundle) {
+                assetManager.loadBundle("Res", (err, bundle) => {
+                    if (err) {
+                        Log.error(err);
+                        reject();
+                        return;
+                    }
 
-//                     bundle.load(uiPath, (err, asset) => {
-//                         if (err) {
-//                             Log.error(err);
-//                             reject();
-//                             return;
-//                         }
-//                         //UI预制体生成
-//                         const prefab = asset as Prefab;
-//                         let ui = instantiate(prefab);
+                    bundle.load(uiPath, (err, asset) => {
+                        if (err) {
+                            Log.error(err);
+                            reject();
+                            return;
+                        }
+                        //UI预制体生成
+                        const prefab = asset as Prefab;
+                        let ui = instantiate(prefab);
 
-//                         //资源管理组件
-//                         let resTracker = ui.addComponent(ResTracker);
-//                         resTracker.init(ui.uuid);
-//                         resTracker.track(prefab);
+                        //资源管理组件
+                        let resTracker = ui.addComponent(ResTracker);
+                        resTracker.init(ui.uuid);
+                        resTracker.track(prefab);
 
-//                         if (callback) callback.apply(this, [ui]);
-//                         resolve();
-//                     });
-//                 });
-//             } else {
-//                 bundle.load(uiPath, (err, asset) => {
-//                     if (err) {
-//                         Log.error(err);
-//                         reject();
-//                         return;
-//                     }
-//                     //UI预制体生成
-//                     const prefab = asset as Prefab;
-//                     let ui = instantiate(prefab);
+                        if (callback) callback.apply(this, [ui]);
+                        resolve();
+                    });
+                });
+            } else {
+                bundle.load(uiPath, (err, asset) => {
+                    if (err) {
+                        Log.error(err);
+                        reject();
+                        return;
+                    }
+                    //UI预制体生成
+                    const prefab = asset as Prefab;
+                    let ui = instantiate(prefab);
 
-//                     //资源管理组件
-//                     let resTracker = ui.addComponent(ResTracker);
-//                     resTracker.init(ui.uuid);
-//                     resTracker.track(prefab);
+                    //资源管理组件
+                    let resTracker = ui.addComponent(ResTracker);
+                    resTracker.init(ui.uuid);
+                    resTracker.track(prefab);
 
-//                     if (callback) callback.apply(this, [ui]);
-//                     resolve();
-//                 });
-//             }
-//         });
-//     }
+                    if (callback) callback.apply(this, [ui]);
+                    resolve();
+                });
+            }
+        });
+    }
 
-//     public loadSpriteFrameBySpriteAltas(atlas: string, iconName: string, callback?: Function, ABName: string = "Res") {
-//         let loadFunc = () => {
-//             bundle.load(atlas, (err, asset) => {
-//                 if (err) {
-//                     Log.error(err);
-//                     return;
-//                 }
+    public loadSpriteFrameBySpriteAltas(atlas: string, iconName: string, callback?: Function, ABName: string = "Res") {
+        let loadFunc = () => {
+            bundle.load(atlas, (err, asset) => {
+                if (err) {
+                    Log.error(err);
+                    return;
+                }
 
-//                 const spriteAtlas = asset as SpriteAtlas;
-//                 let spriteFrame = spriteAtlas.getSpriteFrame(iconName);
+                const spriteAtlas = asset as SpriteAtlas;
+                let spriteFrame = spriteAtlas.getSpriteFrame(iconName);
 
-//                 if (!spriteFrame) return;
-//                 if (callback) callback.apply(this, [spriteFrame, spriteAtlas]);
-//             });
-//         }
+                if (!spriteFrame) return;
+                if (callback) callback.apply(this, [spriteFrame, spriteAtlas]);
+            });
+        }
 
-//         const bundle = assetManager.getBundle(ABName);
-//         if (!bundle) {
-//             assetManager.loadBundle(ABName, (err, bundle) => {
-//                 if (err) {
-//                     Log.error(err);
-//                     return;
-//                 }
+        const bundle = assetManager.getBundle(ABName);
+        if (!bundle) {
+            assetManager.loadBundle(ABName, (err, bundle) => {
+                if (err) {
+                    Log.error(err);
+                    return;
+                }
 
-//                 loadFunc();
-//             });
-//         }
+                loadFunc();
+            });
+        }
 
-//         loadFunc();
-//     }
+        loadFunc();
+    }
 
-//     public loadAllConfigs(callback: Function): Promise<void> {
-//         return new Promise((resolve, reject) => {
-//             const bundle = assetManager.getBundle("Config");
-//             if (!bundle) {
-//                 assetManager.loadBundle("Config", (err, bundle) => {
-//                     if (err) {
-//                         Log.error(err);
-//                         return;
-//                     }
+    public loadAllConfigs(callback: Function): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const bundle = assetManager.getBundle("Config");
+            if (!bundle) {
+                assetManager.loadBundle("Config", (err, bundle) => {
+                    if (err) {
+                        Log.error(err);
+                        return;
+                    }
 
-//                     bundle.loadDir("", (err, assets) => {
-//                         if (err) {
-//                             Log.error(err);
-//                             return;
-//                         }
-//                         resolve();
-//                         callback.apply(this, [assets]);
-//                     });
-//                 });
-//             } else {
-//                 bundle.loadDir("", (err, assets) => {
-//                     if (err) {
-//                         Log.error(err);
-//                         return;
-//                     }
-//                     resolve();
-//                     callback.apply(this, [assets]);
-//                 });
-//             }
-//         });
-//     }
+                    bundle.loadDir("", (err, assets) => {
+                        if (err) {
+                            Log.error(err);
+                            return;
+                        }
+                        resolve();
+                        callback.apply(this, [assets]);
+                    });
+                });
+            } else {
+                bundle.loadDir("", (err, assets) => {
+                    if (err) {
+                        Log.error(err);
+                        return;
+                    }
+                    resolve();
+                    callback.apply(this, [assets]);
+                });
+            }
+        });
+    }
 
-//     public LoadPrefab(bundleName: string, path: string, callback: Function, target: any) {
-//         assetManager.loadBundle(bundleName, (err, bundle) => {
-//             if (err) {
-//                 Log.error(err);
-//                 return;
-//             }
-//             bundle.load(path, (err, asset) => {
-//                 if (err) {
-//                     Log.error(err);
-//                     return;
-//                 }
-//                 callback.apply(this, [asset]);
-//             });
-//         });
-//     }
+    public LoadPrefab(bundleName: string, path: string, callback: Function, target: any) {
+        assetManager.loadBundle(bundleName, (err, bundle) => {
+            if (err) {
+                Log.error(err);
+                return;
+            }
+            bundle.load(path, (err, asset) => {
+                if (err) {
+                    Log.error(err);
+                    return;
+                }
+                callback.apply(this, [asset]);
+            });
+        });
+    }
 
-// }
+}
 
 

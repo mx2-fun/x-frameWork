@@ -1,3 +1,5 @@
+import { Singleton } from "../base/Singleton";
+
 interface IEvent {
     name: string;
     callBack: Function;
@@ -13,11 +15,12 @@ interface IEvent {
  * 3. 移除事件 
  * 4. 派发事件
  */
-export class EventMgr {
+export class EventMgr extends Singleton {
 
     private m_events: Map<string, IEvent[]> = new Map<string, IEvent[]>(); //所有事件
 
     constructor() {
+        super();
         this.m_events = new Map<string, IEvent[]>();
     }
 
