@@ -1,34 +1,29 @@
-import { DEV } from "cc/env";
-
 export class Log {
 
+    static s_enable: boolean = true;
+
     public static log(...args: any[]): void {
-        if (DEV) {
-            console.log(...args);
-        }
+        if(!Log.s_enable) return;
+        console.log(...args);
     }
 
     public static warn(...args: any[]): void {
-        if (DEV) {
-            console.warn(...args);
-        }
+        if(!Log.s_enable) return;
+        console.warn(...args);
     }
 
     public static error(...args: any[]): void {
-        if (DEV) {
-            console.error(...args);
-        }
+        if(!Log.s_enable) return;
+        console.error(...args);
     }
 
     public static time(title: string): void {
-        if (DEV) {
-            console.time(`${title}`);
-        }
+        if(!Log.s_enable) return;
+        console.time(`${title}`);
     }
 
     public static timeEnd(title: string): void {
-        if (DEV) {
-            console.timeEnd(`${title}`);
-        }
+        if(!Log.s_enable) return;
+        console.timeEnd(`${title}`);
     }
 }

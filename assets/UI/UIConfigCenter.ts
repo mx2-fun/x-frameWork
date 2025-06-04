@@ -1,8 +1,5 @@
-import { _decorator } from 'cc';
 import { Singleton } from '../FrameWork/Singleton';
-const { ccclass, property } = _decorator;
 
-@ccclass('UIConfigCenter')
 export class UIConfigCenter extends Singleton {
     private _configs: Map<number, IUIConfig> = new Map();
 
@@ -29,7 +26,8 @@ interface IUI {
     id: number;
     name: string;
     path: string;
-    unique?: boolean;
+    bgBlockInput?: boolean;
+    bgClickClose?: boolean;
 }
 
 export function RegUIConfig(config: IUIConfig): (ui: IUI) => void {
