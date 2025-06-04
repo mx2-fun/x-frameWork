@@ -1,7 +1,3 @@
-import { _decorator } from "cc";
-const { ccclass, property } = _decorator;
-
-@ccclass('BitwiseUtils')
 export class BitwiseUtils {
     /**
      * 检查是否包含目标状态（任意位匹配）

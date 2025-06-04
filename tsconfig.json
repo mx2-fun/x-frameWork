@@ -7,7 +7,7 @@
             "node",
             "@cocos/creator-types/editor",
         ],
-        "strict": true,
+        "strict": false,
         "moduleResolution": "node",
         "esModuleInterop": true,
         "skipLibCheck": true,

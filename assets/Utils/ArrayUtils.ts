@@ -1,7 +1,3 @@
-import { _decorator } from "cc";
-const { ccclass, property } = _decorator;
-
-@ccclass('ArrayUtils')
 export class ArrayUtils {
 
     public static NumberSum(arr: number[]): number {
@@ -12,8 +8,8 @@ export class ArrayUtils {
         return sum;
     }
 
-    public static Merged(arr1: any[], arr2: any[]): any[] {
-        let mergedArray = [];
+    public static Merged<T>(arr1: T[], arr2: T[]): T[] {
+        let mergedArray: T[] = [];
         for (let i = 0; i < arr1.length; i++) {
             mergedArray.push(arr1[i]);
         }
@@ -23,8 +19,8 @@ export class ArrayUtils {
         return mergedArray;
     }
 
-    public static Clone(arr: any[]): any[] {
-        let clonedArray = [];
+    public static Clone<T>(arr: T[]): any[] {
+        let clonedArray: T[] = [];
         for (let i = 0; i < arr.length; i++) {
             clonedArray.push(arr[i]);
         }
