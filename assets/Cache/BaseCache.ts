@@ -1,4 +1,4 @@
-import { ICacheData } from "../FrameWork/CacheMgr";
+import { ICacheData } from "./CacheMgr";
 import { Log } from "../FrameWork/LogMgr";
 
 export abstract class BaseCache<K, T> implements ICacheData {

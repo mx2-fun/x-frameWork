@@ -1,7 +1,5 @@
 import { _decorator, Component, Label, Sprite, SpriteFrame, SpriteAtlas, Button, EventHandler, Node } from "cc";
 import { EventMgr } from "../FrameWork/EventMgr";
-import { ResMgr } from "../FrameWork/ResMgr";
-
 
 const { ccclass, requireComponent, property } = _decorator;
 
@@ -21,7 +19,7 @@ export class BaseUI extends Component {
     public init(): void {
         this.m_view = {};
         this.m_events = new Map<string, IUIEvent[]>();
-        this.initViewNode(this.node);
+        this._initViewNode(this.node);
         this.registerEvent();
     }
 
@@ -29,13 +27,13 @@ export class BaseUI extends Component {
 
     }
 
-    protected initViewNode(root: Node): void {
+    private _initViewNode(root: Node): void {
         for (let i = 0; i < root.children.length; i++) {
             const child = root.children[i];
             if (child.name.startsWith("_")) {
                 this.m_view[child.name] = child;
             }
-            this.initViewNode(child);
+            this._initViewNode(child);
         }
     }
 

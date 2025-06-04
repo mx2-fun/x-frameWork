@@ -1,7 +1,8 @@
 import { _decorator, Component, director, js, Node, Vec3, view } from 'cc';
-import { Singleton } from "./Singleton";
-import { ResMgr } from './ResMgr';
-import { Log } from './LogMgr';
+import { Singleton } from "../FrameWork/Singleton";
+import { ResMgr } from '../FrameWork/ResMgr';
+import { Log } from '../FrameWork/LogMgr';
+import { BaseUI } from './BaseUI';
 const { ccclass, property } = _decorator;
 
 @ccclass('UIMgr')
@@ -22,9 +23,9 @@ export class UIMgr extends Singleton {
             }
 
             //UI组件添加
-            let uiCom: UIBase = null;
+            let uiCom: Omit<BaseUI, typeof Component> = null;
             if (js.getClassByName(ui.name)) {
-                uiCom = ui.addComponent(ui.name) as UIBase;
+                uiCom = ui.addComponent(ui.name) as BaseUI;
             }
 
             if (uiCom) {

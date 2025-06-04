@@ -1,5 +1,5 @@
 import { _decorator, Component, JsonAsset, Node } from 'cc';
-import { Singleton } from './Singleton';
+import { Singleton } from '../FrameWork/Singleton';
 const { ccclass, property } = _decorator;
 
 

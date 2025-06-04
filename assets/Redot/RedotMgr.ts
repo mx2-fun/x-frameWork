@@ -1,6 +1,6 @@
-import { RedotSystem, RedotContext, RedotNode, RedotKey } from "../Redot";
-import { EventMgr } from "./EventMgr";
-import { Singleton } from "./Singleton";
+import { RedotSystem, RedotContext, RedotNode, RedotKey } from ".";
+import { EventMgr } from "../FrameWork/EventMgr";
+import { Singleton } from "../FrameWork/Singleton";
 
 
 /**
