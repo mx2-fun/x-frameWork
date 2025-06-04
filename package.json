@@ -3,7 +3,7 @@
     "name": "x-framework",
     "version": "1.0.0.20250602",
     "author": "mxmx",
-    "editor": ">=3.8.5",
+    "editor": ">=3.8.0",
     "$schema": "./@types/schema/package/index.json",
     "scripts": {
         "preinstall": "node ./scripts/preinstall.js",
@@ -13,7 +13,7 @@
     "description": "i18n:x-framework.description",
     "main": "./dist/main.js",
     "devDependencies": {
-        "@cocos/creator-types": "^3.8.5",
+        "@cocos/creator-types": "^3.8.0",
         "@types/node": "^18.17.1",
         "typescript": "^4.3.4"
     },
