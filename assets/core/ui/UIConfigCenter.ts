@@ -15,12 +15,13 @@ export class UIConfigCenter {
     }
 }
 
-interface IUIConfig {
+export interface IUIConfig {
     name: string;
     path: string;
+    layer?: number; // 层级
 }
 
-interface IUI {
+export interface IUI {
     id: number;
     name: string;
     path: string;
@@ -28,14 +29,4 @@ interface IUI {
     bgClickClose?: boolean;
 }
 
-//todo：移到Facade核心层去
-// export function RegUIConfig(config: IUIConfig): (ui: IUI) => void {
-//     return function (ui: IUI): void {
-//         if (!ui || !ui.name || !ui.path) {
-//             console.error("Invalid UI:", ui);
-//             return;
-//         }
-//         UIConfigCenter.getIns().Add(ui.id, config);
-//     }
-// }
 

@@ -1,8 +1,9 @@
-import { _decorator, Component, director, js, Node, Vec3, view } from 'cc';
+import { _decorator, Component, director, js, Node, Vec3, view, Widget } from 'cc';
 import { Singleton } from '../base/Singleton';
 import { Log } from '../log/Log';
 import { IResourceLoader } from '../res/IResourceLoader';
 import { UIBase } from './UIBase';
+import { IUI, IUIConfig, UIConfigCenter } from './UIConfigCenter';
 
 const { ccclass, property } = _decorator;
 
@@ -12,23 +13,67 @@ export enum UILayer {
     Toast = 2, //提示层
     Loading = 3, //加载层
     Top = 4, //顶层
+    Max = 5, //最大层级
 }
 
 @ccclass('UIMgr')
 export class UIMgr extends Singleton {
-    private m_resLoader: IResourceLoader;
-    private m_layers: Node[] = [];
 
-    constructor(layers: Node[]) {
+    private m_resLoader: IResourceLoader; // 加载器
+    private m_configCenter: UIConfigCenter; // UI配置中心
+    private m_layers: Node[] = []; //层级节点
+    private m_canvas: Node; // Canvas节点
+
+    constructor(canvas: Node) {
         super();
-        this.m_layers = layers;
+        this.m_configCenter = new UIConfigCenter();
+        this.m_canvas = canvas;
     }
 
     public Inject(resLoader: IResourceLoader): void {
         this.m_resLoader = resLoader;
     }
 
-    public ShowUI(uiPath: string, args?: any, layer?: number): void {
+    public Init(): void {
+        if (!this.m_resLoader) {
+            Log.error("UIMgr未注入资源加载器");
+            return;
+        }
+
+        // 初始化层级节点
+        for (let i = 0; i < UILayer.Max; i++) {
+            this._createFullScreenNode(`layer_${UILayer[i]}`, this.m_canvas);
+        }
+    }
+
+    private _createFullScreenNode(name: string, parent?: Node): Node {
+        let fullScreenNode = new Node(name);
+        if (parent) fullScreenNode.setParent(parent);
+        let widgetCom = fullScreenNode.addComponent(Widget);
+        widgetCom.isAlignLeft = true;
+        widgetCom.isAlignRight = true;
+        widgetCom.isAlignTop = true;
+        widgetCom.isAlignBottom = true;
+        widgetCom.left = 0;
+        widgetCom.right = 0;
+        widgetCom.top = 0;
+        widgetCom.bottom = 0;
+        fullScreenNode.setPosition(Vec3.ZERO);
+        return fullScreenNode;
+    }
+
+    public AddConfig(id: number, config: IUIConfig): void {
+        this.m_configCenter.Add(id, config);
+    }
+
+
+    public ShowUI(uiclazz: any, args?: any, layer?: number): void {
+        if (!uiclazz) return;
+
+        let uicfg: IUIConfig = this.m_configCenter.Get(uiclazz.id);
+        if (!uicfg) Log.error(`id:${uiclazz.id}的UI配置未找到！`);
+
+        let uiPath = uicfg.path;
         this.m_resLoader.loadUI(uiPath, null, (ui: Node) => {
             if (ui == null) {
                 Log.error("UI加载失败！", uiPath);
@@ -37,7 +82,8 @@ export class UIMgr extends Singleton {
 
             //UI组件添加
             let uiCom: UIBase = null;
-            if (js.getClassByName(ui.name)) {
+            let uiClazz = js.getClassByName(ui.name);
+            if (uiClazz) {
                 uiCom = ui.addComponent(ui.name) as UIBase;
             }
 
@@ -46,7 +92,7 @@ export class UIMgr extends Singleton {
                 uiCom.initView(args);
             }
 
-            let uiRoot = this.m_layers[UILayer.UI];
+            let uiRoot = uicfg.layer ? this.m_layers[uicfg.layer] : this.m_layers[UILayer.UI];
             if (layer) {
                 uiRoot = this.m_layers[layer];
             }
@@ -63,35 +109,35 @@ export class UIMgr extends Singleton {
     //     });
     // }
 
-//     /**
-//  * 弹出小墨条
-//  */
-//     private async ShowText(
-//         content: string,
-//         pos: Vec3,
-//         animationConfig: { fadeInDuration: number; delayTime: number; fadeOutDuration: number }
-//     ): Promise<UITip> {
-//         let uiCom: UITip = await this.ShowTip(UITip.PATH, content);
-//         if (uiCom == null) {
-//             return;
-//         }
+    //     /**
+    //  * 弹出小墨条
+    //  */
+    //     private async ShowText(
+    //         content: string,
+    //         pos: Vec3,
+    //         animationConfig: { fadeInDuration: number; delayTime: number; fadeOutDuration: number }
+    //     ): Promise<UITip> {
+    //         let uiCom: UITip = await this.ShowTip(UITip.PATH, content);
+    //         if (uiCom == null) {
+    //             return;
+    //         }
 
-//         // 设置位置
-//         if (pos == null) {
-//             let designSize = view.getDesignResolutionSize();
-//             uiCom.node.setPosition(0, designSize.height * 0.15);
-//         } else {
-//             uiCom.node.setPosition(pos.x, pos.y);
-//         }
+    //         // 设置位置
+    //         if (pos == null) {
+    //             let designSize = view.getDesignResolutionSize();
+    //             uiCom.node.setPosition(0, designSize.height * 0.15);
+    //         } else {
+    //             uiCom.node.setPosition(pos.x, pos.y);
+    //         }
 
-//         // 设置内容
-//         uiCom.init(content);
+    //         // 设置内容
+    //         uiCom.init(content);
 
-//         // 播放动画
-//         uiCom.playFloat(animationConfig);
+    //         // 播放动画
+    //         uiCom.playFloat(animationConfig);
 
-//         return uiCom;
-//     }
+    //         return uiCom;
+    //     }
 
     // public ShowTip(uiPath: string, args?: any): Promise<UITip> {
     //     return new Promise((resolve, reject) => {
@@ -110,4 +156,15 @@ export class UIMgr extends Singleton {
     //         });
     //     });
     // }
+}
+
+
+export function RegUIConfig(config: IUIConfig): (ui: IUI) => void {
+    return function (ui: IUI): void {
+        if (!ui || !ui.name || !ui.path) {
+            console.error("Invalid UI:", ui);
+            return;
+        }
+        UIMgr.getIns().AddConfig(ui.id, config);
+    }
 }
