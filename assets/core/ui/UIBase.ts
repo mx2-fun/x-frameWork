@@ -14,6 +14,7 @@ interface IUIEvent {
 
 @ccclass('UIBase')
 export class UIBase extends Component implements IUIBase {
+    
     //UI事件
     m_view: { [key: string]: Node };  //存放所有名字前缀带_的节点
     m_events: Map<string, IUIEvent[]>; //该UI的所有事件

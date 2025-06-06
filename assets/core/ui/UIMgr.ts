@@ -3,7 +3,7 @@ import { Singleton } from '../base/Singleton';
 import { Log } from '../log/Log';
 import { IResourceLoader } from '../res/IResourceLoader';
 import { UIBase } from './UIBase';
-import { IUI, IUIConfig, UIConfigCenter } from './UIConfigCenter';
+import { IUIConfig, UIConfigCenter } from './UIConfigCenter';
 
 const { ccclass, property } = _decorator;
 
@@ -21,17 +21,20 @@ export class UIMgr extends Singleton {
 
     private m_resLoader: IResourceLoader; // 加载器
     private m_configCenter: UIConfigCenter; // UI配置中心
-    private m_layers: Node[] = []; //层级节点
+    private m_layers: Node[]; //层级节点
     private m_canvas: Node; // Canvas节点
 
-    constructor(canvas: Node) {
+    constructor() {
         super();
+        this.m_resLoader = null;
         this.m_configCenter = new UIConfigCenter();
-        this.m_canvas = canvas;
+        this.m_layers = [];
+        this.m_canvas = null;
     }
 
-    public Inject(resLoader: IResourceLoader): void {
+    public Inject(resLoader: IResourceLoader, canvas: Node): void {
         this.m_resLoader = resLoader;
+        this.m_canvas = canvas;
     }
 
     public Init(): void {
@@ -42,7 +45,8 @@ export class UIMgr extends Singleton {
 
         // 初始化层级节点
         for (let i = 0; i < UILayer.Max; i++) {
-            this._createFullScreenNode(`layer_${UILayer[i]}`, this.m_canvas);
+            let layer = this._createFullScreenNode(`layer_${UILayer[i]}`, this.m_canvas);
+            this.m_layers.push(layer);
         }
     }
 
@@ -67,11 +71,11 @@ export class UIMgr extends Singleton {
     }
 
 
-    public ShowUI(uiclazz: any, args?: any, layer?: number): void {
-        if (!uiclazz) return;
+    public ShowUI(id: number, args?: any, layer?: number): void {
+        if (!id || id <= 0) return;
 
-        let uicfg: IUIConfig = this.m_configCenter.Get(uiclazz.id);
-        if (!uicfg) Log.error(`id:${uiclazz.id}的UI配置未找到！`);
+        let uicfg: IUIConfig = this.m_configCenter.Get(id);
+        if (!uicfg) Log.error(`id:${id}的UI配置未找到！`);
 
         let uiPath = uicfg.path;
         this.m_resLoader.loadUI(uiPath, null, (ui: Node) => {
@@ -159,12 +163,12 @@ export class UIMgr extends Singleton {
 }
 
 
-export function RegUIConfig(config: IUIConfig): (ui: IUI) => void {
-    return function (ui: IUI): void {
-        if (!ui || !ui.name || !ui.path) {
-            console.error("Invalid UI:", ui);
+export function RegUIConfig<T extends typeof UIBase>(config: IUIConfig): (ui: T) => void {
+    return function (target: T): void {
+        if (!target) {
+            Log.error("Invalid UI:", target);
             return;
         }
-        UIMgr.getIns().AddConfig(ui.id, config);
+        UIMgr.getIns().AddConfig(config.id, config);
     }
 }
