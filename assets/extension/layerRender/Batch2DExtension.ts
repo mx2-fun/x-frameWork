@@ -66,7 +66,8 @@ export class Batch2DExtension extends Component {
                                 Batch2DExtension.LayerList = [];
                                 Batch2DExtension.LayerRenderQueue.clear();
                                 // 全部子节点进行排序
-                                Batch2DExtension.SortRenderNode(node);
+                                Batch2DExtension.GenerateRenderQueue(node);
+                                Batch2DExtension.SortRenderQueue();
                                 // 分层渲染
                                 if (Batch2DExtension.LayerList && Batch2DExtension.LayerList.length > 0) {
                                     for (let i = 0; i < Batch2DExtension.LayerList.length; i++) {
@@ -169,9 +170,8 @@ export class Batch2DExtension extends Component {
         }
     }
 
-    static SortRenderNode(renderNode: Node): void {
+    static GenerateRenderQueue(renderNode: Node): void {
         let renderLayer = renderNode["renderLayer"] ?? 0;
-        let renderOrder = renderNode["renderOrder"] ?? 0;
 
         // 层级排序
         if (!Batch2DExtension.LayerList || Batch2DExtension.LayerList.length === 0) {
@@ -182,7 +182,6 @@ export class Batch2DExtension extends Component {
             if (!isExist) {
                 // 如果不存在，则添加到列表中
                 Batch2DExtension.LayerList.push(renderLayer);
-                Batch2DExtension.LayerList.sort((a, b) => a - b);
             }
         }
 
@@ -194,16 +193,28 @@ export class Batch2DExtension extends Component {
         } else {
             // 如果已经存在该层级，则将节点添加到对应的渲染队列中
             renderQueue.push(renderNode);
+        }
+        renderNode.children.forEach(child => {
+            Batch2DExtension.GenerateRenderQueue(child); // 递归排序子节点
+        });
+        renderNode["renderSorted"] = true; // 标记为已排序
+    }
+
+    static SortRenderQueue(): void {
+        //层级排序:越低层级越先渲染
+        if (!Batch2DExtension.LayerList || Batch2DExtension.LayerList.length <= 0) return;
+        Batch2DExtension.LayerList.sort((a, b) => a - b);
+
+        // 渲染队列排序
+        for (let i = 0; i < Batch2DExtension.LayerList.length; i++) {
+            const layer = Batch2DExtension.LayerList[i];
+            let renderQueue = Batch2DExtension.LayerRenderQueue.get(layer);
             renderQueue.sort((a, b) => {
                 let aOrder = a["renderOrder"] ?? 0;
                 let bOrder = b["renderOrder"] ?? 0;
                 return aOrder - bOrder; // 按照渲染顺序排序
             });
         }
-        renderNode.children.forEach(child => {
-            Batch2DExtension.SortRenderNode(child); // 递归排序子节点
-        });
-        renderNode["renderSorted"] = true; // 标记为已排序
     }
 }
 
