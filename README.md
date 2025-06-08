@@ -1,12 +1,6 @@
-# Project Title
+# 框架功能
 
-An blank extension.
-
-## Install
-
-```bash
-# Install dependent modules
-npm install
-# build
-npm run build
-```
+1.UI：
+-a.比较完善的UI框架
+-b.自定义分层渲染
+-c.todo:自定义动态列表/可视区域渲染隐藏

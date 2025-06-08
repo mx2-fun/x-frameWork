@@ -61,7 +61,7 @@ export class Batch2DExtension extends Component {
                             node["renderSorted"] = false;
                             isRendered = true;
                         } else {
-                            if (node["layerRender"]) {
+                            if (node["LayerRenderRoot"]) {
                                 // 清空渲染队列
                                 Batch2DExtension.LayerList = [];
                                 Batch2DExtension.LayerRenderQueue.clear();

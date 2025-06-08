@@ -2,11 +2,11 @@ import { _decorator, CCInteger, Component, Node } from 'cc';
 const { ccclass, property } = _decorator;
 
 /**
- * 自定义层级(分层渲染子组件)
+ * 层级渲染组件
  * 用于定义节点渲染层级信息
  */
-@ccclass('CustomLayer')
-export class CustomLayer extends Component {
+@ccclass('LayerRender')
+export class LayerRender extends Component {
     @property({ serializable: true })
     _layer: number = 0; // 渲染层级，数字越小越先渲染
     @property({ serializable: true })
@@ -37,7 +37,6 @@ export class CustomLayer extends Component {
     }
 
     protected onLoad(): void {
-        this.node["customLayer"] = this; // 将自身挂载到节点上，方便其他组件访问
         this.node["renderLayer"] = this._layer; // 初始化节点上的 layerRender 引用
         this.node["renderOrder"] = this._order; // 初始化节点上的 renderOrder 引用
     }
