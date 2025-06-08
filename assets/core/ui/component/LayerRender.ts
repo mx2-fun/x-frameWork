@@ -7,10 +7,9 @@ const { ccclass, property } = _decorator;
  */
 @ccclass('LayerRender')
 export class LayerRender extends Component {
-    renderChildren: Map<number, Node[]>;
 
     protected onLoad(): void {
-        this.renderChildren = new Map();
+        this.node["layerRender"] = this; // 将自身挂载到节点上，方便其他组件访问
     }
 }
 
