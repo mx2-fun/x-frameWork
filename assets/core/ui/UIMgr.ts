@@ -2,7 +2,7 @@ import { _decorator, Component, director, js, Node, Vec3, view, Widget } from 'c
 import { Singleton } from '../base/Singleton';
 import { Log } from '../log/Log';
 import { IResourceLoader } from '../res/IResourceLoader';
-import { UIBase } from './UIBase';
+import { UIBase } from './component/UIBase';
 import { IUIConfig, UIConfigCenter } from './UIConfigCenter';
 
 const { ccclass, property } = _decorator;

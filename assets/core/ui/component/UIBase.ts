@@ -1,7 +1,7 @@
 import { _decorator, Component, Label, Sprite, SpriteFrame, SpriteAtlas, Button, EventHandler, Node } from "cc";
-import { ResMgr, ResTracker } from "../res";
-import { EventMgr } from "../event/EventMgr";
 import { IUIBase } from "./IUIBase";
+import { EventMgr } from "../../event/EventMgr";
+import { ResTracker, ResMgr } from "../../res";
 
 const { ccclass } = _decorator;
 
@@ -14,6 +14,7 @@ interface IUIEvent {
 
 @ccclass('UIBase')
 export class UIBase extends Component implements IUIBase {
+    
 
     //UI事件
     m_view: { [key: string]: Node };  //存放所有名字前缀带_的节点
