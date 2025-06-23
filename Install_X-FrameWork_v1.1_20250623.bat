@@ -12,6 +12,6 @@ if exist "x-framework" (
 git clone git@github.com:mxmx-fun/X-FrameWork.git
 
 :update
-git pull 
-
+cd X-FrameWork
+git fetch --all && git reset --hard origin/main
 pause
