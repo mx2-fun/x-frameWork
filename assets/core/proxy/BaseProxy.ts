@@ -1,11 +1,11 @@
-export interface ICacheData {
+export interface IProxyData {
     name: string; //缓存数据名
     data: any; //缓存源数据
     dataList: any[]; //缓存数据列表
     dataMap: Map<any, any>; //缓存数据映射表
 }
 
-export abstract class BaseCache<K, T> implements ICacheData {
+export abstract class BaseProxy<K, T> implements IProxyData {
     readonly name = this.constructor.name; 
 
     private _data: any; //缓存源数据

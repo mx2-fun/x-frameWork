@@ -1,21 +1,21 @@
 import { Singleton } from "../base/Singleton";
-import { ICacheData } from "./BaseCache";
+import { IProxyData } from "./BaseProxy";
 
 /**
- * 缓存管理器
+ * 数据代理管理器
  */
-export class CacheMgr extends Singleton {
+export class ProxyMgr extends Singleton {
 
-    _cacheMap: Map<string, ICacheData> = new Map(); //缓存数据集合<缓存名，缓存数据>
+    _cacheMap: Map<string, IProxyData> = new Map(); //代理数据集合<代理名，代理数据>
 
-    public Register(data: ICacheData): void {
+    public Register(data: IProxyData): void {
         if (this._cacheMap.has(data.name)) {
             console.warn(`CacheMgr: Cache with name ${data.name} already exists. Overwriting.`);
         }
         this._cacheMap.set(data.name, data);
     }
 
-    public UnRegister(data: ICacheData): void {
+    public UnRegister(data: IProxyData): void {
         if (this._cacheMap.has(data.name)) {
             this._cacheMap.delete(data.name);
         } else {
@@ -23,7 +23,7 @@ export class CacheMgr extends Singleton {
         }
     }
 
-    public Get<T extends ICacheData>(cacheClass: new (data: any) => T): T | null {
+    public Get<T extends IProxyData>(cacheClass: new (data: any) => T): T | null {
         return this._cacheMap.get(cacheClass.name) as T ?? null;
     }
 }
