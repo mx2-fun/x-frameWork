@@ -147,7 +147,7 @@ export class ResMgr extends Singleton implements IResourceLoader{
         });
     }
 
-    public LoadPrefab(bundleName: string, path: string, callback: Function, target: any) {
+    public loadPrefab(bundleName: string, path: string, callback: Function, target: any) {
         assetManager.loadBundle(bundleName, (err, bundle) => {
             if (err) {
                 Log.error(err);

@@ -8,14 +8,14 @@ export class ProxyMgr extends Singleton {
 
     _cacheMap: Map<string, IProxyData> = new Map(); //代理数据集合<代理名，代理数据>
 
-    public Register(data: IProxyData): void {
+    public register(data: IProxyData): void {
         if (this._cacheMap.has(data.name)) {
             console.warn(`CacheMgr: Cache with name ${data.name} already exists. Overwriting.`);
         }
         this._cacheMap.set(data.name, data);
     }
 
-    public UnRegister(data: IProxyData): void {
+    public unRegister(data: IProxyData): void {
         if (this._cacheMap.has(data.name)) {
             this._cacheMap.delete(data.name);
         } else {
@@ -23,7 +23,7 @@ export class ProxyMgr extends Singleton {
         }
     }
 
-    public Get<T extends IProxyData>(cacheClass: new (data: any) => T): T | null {
+    public get<T extends IProxyData>(cacheClass: new (data: any) => T): T | null {
         return this._cacheMap.get(cacheClass.name) as T ?? null;
     }
 }

@@ -7,7 +7,7 @@ export class HttpMgr {
     private static URL: string = "http://localhost:3000/"; //服务器地址
 
     // 注册账号
-    public RegisterAccount(username: string, password: string, callback: (any) => void, target: any): void {
+    public registerAccount(username: string, password: string, callback: (any) => void, target: any): void {
         let url = HttpMgr.URL + "api/account/register";
         let body = {
             username: username,
@@ -18,7 +18,7 @@ export class HttpMgr {
 
 
     // 登录账号
-    public LoginAccount(username: string, password: string, callback: (any) => void, target: any): void {
+    public loginAccount(username: string, password: string, callback: (any) => void, target: any): void {
         let url = HttpMgr.URL + "api/account/login";
         let body = {
             username: username,
@@ -28,7 +28,7 @@ export class HttpMgr {
     }
 
     // 获取游戏数据
-    public GetGameInfo(playerId: string, callback: (any) => void, target: any): void {
+    public getGameInfo(playerId: string, callback: (any) => void, target: any): void {
         let url = HttpMgr.URL + "login";
         let body = {
             playerId: playerId

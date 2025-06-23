@@ -102,7 +102,7 @@ export class LoaderMgr {
     * @param threshold 阀值，显示>=该值的资源（MB）
     * @param dir 文件夹
     */
-    public AnalysisMemory(threshold: number = 0, dir: string = ""): void {
+    public analysisMemory(threshold: number = 0, dir: string = ""): void {
         let assets: Array<{
             uuidOrPath: string; // 路径
             memory: number; // 内存（压缩后）

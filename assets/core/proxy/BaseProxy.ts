@@ -33,12 +33,12 @@ export abstract class BaseProxy<K, T> implements IProxyData {
 
         this._dataList = [];
         this._dataMap = new Map<K, T>();
-        this._isInit = this.Init();
+        this._isInit = this.init();
     }
 
     public abstract Analyse(): [K, T][]; 
 
-    public Init(): boolean {
+    public init(): boolean {
         if (this._data) {
             const dataList = this.Analyse();
             for (const [key, value] of dataList) {
@@ -51,14 +51,14 @@ export abstract class BaseProxy<K, T> implements IProxyData {
         }
     };
 
-    public Get(key: K): T | null {
+    public get(key: K): T | null {
         if (!this._isInit) {
             return null;
         }
         return this.dataMap.get(key) || null;
     }
 
-    public Set(key: K, value: T): void {
+    public set(key: K, value: T): void {
         if (!this._isInit) {
             return;
         }

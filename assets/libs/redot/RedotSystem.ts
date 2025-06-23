@@ -3,11 +3,11 @@ import { RedotNode } from "./RedotNode";
 export class RedotSystem {
     private root: RedotNode | null;
 
-    public Init(rootName: string): void {
+    public init(rootName: string): void {
         this.root = new RedotNode(rootName);
     }
 
-    public Find(key: string): RedotNode | null {
+    public find(key: string): RedotNode | null {
         if (!this.root) return null;
         if (key == null || key.length == 0) return null;
         let strArray = key.split("_");
@@ -27,8 +27,8 @@ export class RedotSystem {
         return curNode;
     }
 
-    public Add(key: string): boolean {
-        let node = this.Find(key);
+    public add(key: string): boolean {
+        let node = this.find(key);
 
         if (node != null) {
             return false;
@@ -56,8 +56,8 @@ export class RedotSystem {
         return true;
     }
 
-    public Delete(key: string): boolean {
-        let node = this.Find(key);
+    public delete(key: string): boolean {
+        let node = this.find(key);
 
         if (node == null) {
             return true;
@@ -83,7 +83,7 @@ export class RedotSystem {
         }
     }
 
-    public Clear(): boolean {
+    public clear(): boolean {
         if (!this.root) return false;
         this.root.children.clear();
         this.root = null;
