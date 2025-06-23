@@ -12,7 +12,12 @@ export class Batch2DExtension extends Component {
     static LayerList: Array<number> = [];   //分层渲染层级列表
     static LayerRenderQueue: Map<number, Node[]> = new Map(); //分层渲染队列<层级, 渲染节点列表>
 
-    static Lauch() {
+    static Launch() {
+        Object.defineProperty(cclegacy.internal.Batcher2D.prototype, "_dirtyVersion", {
+            value: 0,
+            writable: true,
+        });
+
         Object.defineProperty(cclegacy.internal.Batcher2D.prototype, "walk", {
             value: function (node: Node, level = 0): void {
                 if (!node.activeInHierarchy) {
@@ -57,8 +62,7 @@ export class Batch2DExtension extends Component {
                     let isRendered = false;
                     if (Batch2DExtension.ON) {
                         //防止重复渲染
-                        if (node["renderSorted"]) {
-                            node["renderSorted"] = false;
+                        if (node["dirtyVersion"] == this._dirtyVersion) {
                             isRendered = true;
                         } else {
                             if (node["LayerRenderRoot"]) {
@@ -66,7 +70,7 @@ export class Batch2DExtension extends Component {
                                 Batch2DExtension.LayerList = [];
                                 Batch2DExtension.LayerRenderQueue.clear();
                                 // 全部子节点进行排序
-                                Batch2DExtension.GenerateRenderQueue(node);
+                                Batch2DExtension.GenerateRenderQueue(node,this._dirtyVersion);
                                 Batch2DExtension.SortRenderQueue();
                                 // 分层渲染
                                 if (Batch2DExtension.LayerList && Batch2DExtension.LayerList.length > 0) {
@@ -80,6 +84,7 @@ export class Batch2DExtension extends Component {
                                         }
                                     }
                                 }
+                                this._dirtyVersion++;
                                 isRendered = true; // 标记为已渲染
                             }
                         }
@@ -170,7 +175,7 @@ export class Batch2DExtension extends Component {
         }
     }
 
-    static GenerateRenderQueue(renderNode: Node): void {
+    static GenerateRenderQueue(renderNode: Node,dirtyVersion:number): void {
         let renderLayer = renderNode["renderLayer"] ?? 0;
 
         // 层级排序
@@ -195,9 +200,9 @@ export class Batch2DExtension extends Component {
             renderQueue.push(renderNode);
         }
         renderNode.children.forEach(child => {
-            Batch2DExtension.GenerateRenderQueue(child); // 递归排序子节点
+            Batch2DExtension.GenerateRenderQueue(child,dirtyVersion); // 递归排序子节点
         });
-        renderNode["renderSorted"] = true; // 标记为已排序
+        renderNode["dirtyVersion"] = dirtyVersion; // 标记为已排序
     }
 
     static SortRenderQueue(): void {
@@ -209,6 +214,7 @@ export class Batch2DExtension extends Component {
         for (let i = 0; i < Batch2DExtension.LayerList.length; i++) {
             const layer = Batch2DExtension.LayerList[i];
             let renderQueue = Batch2DExtension.LayerRenderQueue.get(layer);
+            if(!renderQueue || renderQueue.length <= 0) continue;
             renderQueue.sort((a, b) => {
                 let aOrder = a["renderOrder"] ?? 0;
                 let bOrder = b["renderOrder"] ?? 0;

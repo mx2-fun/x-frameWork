@@ -8,8 +8,12 @@ const { ccclass, property } = _decorator;
 @ccclass('LayerRenderRoot')
 export class LayerRenderRoot extends Component {
 
-    protected onLoad(): void {
-        this.node["LayerRenderRoot"] = this; 
+    protected onEnable(): void {
+        this.node["LayerRenderRoot"] = this;
+    }
+
+    protected onDisable(): void {
+        this.node["LayerRenderRoot"] = null;
     }
 }
 
