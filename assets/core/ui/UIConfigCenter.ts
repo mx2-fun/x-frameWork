@@ -1,19 +1,41 @@
 import { Log } from "../log/Log";
+import { UIBase } from "./component/UIBase";
+
+
+export function RegUIConfig<T extends typeof UIBase>(config: IUIConfig): (ui: T) => void {
+    return function (target: T): void {
+        if (!target) {
+            Log.error("Invalid UI:", target);
+            return;
+        }
+        UIConfigCenter.add(config.id, config);
+    }
+}
+
 
 export class UIConfigCenter {
-    private _configs: Map<number, IUIConfig> = new Map();
+    static s_configs: Map<number, IUIConfig> = new Map();
 
-    Add(id: number, config: IUIConfig): void {
+    static add(id: number, config: IUIConfig): void {
         if (!config || !config.path) {
             Log.error("Invalid UI config:", config);
             return;
         }
-        this._configs.set(id, config);
+        UIConfigCenter.s_configs.set(id, config);
         Log.log(`UI Config added with ID: ${id}`);
     }
 
-    Get(id: number): IUIConfig | undefined {
-        return this._configs.get(id);
+    static get(id: number): IUIConfig | undefined {
+        return UIConfigCenter.s_configs.get(id);
+    }
+
+    static getByName(name: string): IUIConfig | undefined {
+        for (let config of UIConfigCenter.s_configs.values()) {
+            if (config.name === name) {
+                return config;
+            }
+        }
+        return undefined;
     }
 }
 
