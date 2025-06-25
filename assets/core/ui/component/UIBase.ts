@@ -67,7 +67,7 @@ export class UIBase extends Component implements IUIBase {
             EventMgr.getIns().emit(ResTracker.Event.TRACK, [this.node, spriteAtlas]);
         }
 
-        ResMgr.getIns().loadSpriteFrameBySpriteAltas(atlasPath, iconName, completeFun);
+        ResMgr.getIns().loadSpriteFrame(atlasPath, iconName, completeFun);
     }
 
     //注册点击事件
