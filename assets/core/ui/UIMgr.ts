@@ -63,51 +63,55 @@ export class UIMgr {
         return fullScreenNode;
     }
 
-    public showUI<T extends UIBase>(key: number | string | (new (...args: any[]) => T), args?: any, layer?: number): void {
-        if (!key) return;
-        let uicfg: IUIConfig;
-        if (typeof key === 'number') {
-            uicfg = UIConfigCenter.get(key);
-        }
-        else if (typeof key === 'string') {
-            uicfg = UIConfigCenter.getByName(key);
-        } else if (typeof key === 'function') {
-            uicfg = UIConfigCenter.getByName(key.name);
-        } else {
-            Log.error("Invalid UI key:", key);
-            return;
-        }
-
-        
-        if (!uicfg) {
-            Log.error(`key:${key}的UI配置未找到！`);
-            return;
-        }
-
-        let uiPath = uicfg.path;
-        this.m_resLoader.loadUI(uiPath, null, (ui: Node) => {
-            if (ui == null) {
-                Log.error("UI加载失败！", uiPath);
+    public async showUI<T extends UIBase>(key: number | string | (new (...args: any[]) => T), args?: any, layer?: number, onComplete?: (ui: Node) => void): Promise<T> {
+        return new Promise<T>((resolve, reject) => {
+            if (!key) return;
+            let uicfg: IUIConfig;
+            if (typeof key === 'number') {
+                uicfg = UIConfigCenter.get(key);
+            }
+            else if (typeof key === 'string') {
+                uicfg = UIConfigCenter.getByName(key);
+            } else if (typeof key === 'function') {
+                uicfg = UIConfigCenter.getByName(key.name);
+            } else {
+                Log.error("Invalid UI key:", key);
                 return;
             }
 
-            //UI组件添加
-            let uiCom: UIBase = null;
-            let uiClazz = js.getClassByName(ui.name);
-            if (uiClazz) {
-                uiCom = ui.addComponent(ui.name) as UIBase;
+
+            if (!uicfg) {
+                Log.error(`key:${key}的UI配置未找到！`);
+                return;
             }
 
-            if (uiCom) {
-                uiCom.init();
-                uiCom.initView(args);
-            }
+            let uiPath = uicfg.path;
+            this.m_resLoader.loadUI(uiPath, null, (ui: Node) => {
+                if (ui == null) {
+                    Log.error("UI加载失败！", uiPath);
+                    return;
+                }
 
-            let uiRoot = uicfg.layer ? this.m_layers[uicfg.layer] : this.m_layers[UILayer.UI];
-            if (layer) {
-                uiRoot = this.m_layers[layer];
-            }
-            uiRoot.addChild(ui);
+                //UI组件添加
+                let uiCom: UIBase = null;
+                let uiClazz = js.getClassByName(ui.name);
+                if (uiClazz) {
+                    uiCom = ui.addComponent(ui.name) as UIBase;
+                }
+
+                if (uiCom) {
+                    uiCom.init();
+                    uiCom.initView(args);
+                }
+
+                let uiRoot = uicfg.layer ? this.m_layers[uicfg.layer] : this.m_layers[UILayer.UI];
+                if (layer) {
+                    uiRoot = this.m_layers[layer];
+                }
+                uiRoot.addChild(ui);
+                onComplete?.call(this, ui);
+                resolve(uiCom as T);
+            });
         });
     }
 
