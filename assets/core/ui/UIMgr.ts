@@ -86,7 +86,7 @@ export class UIMgr {
             }
 
             let uiPath = uicfg.path;
-            this.m_resLoader.loadUI(uiPath, null, (ui: Node) => {
+            this.m_resLoader.loadUI(uiPath, "Res", (ui: Node) => {
                 if (ui == null) {
                     Log.error("UI加载失败！", uiPath);
                     return;
