@@ -189,11 +189,16 @@ export class FrameAnimator extends Component {
     private _finish: boolean = false;
     private _onComplete: (() => void) | null = null;
 
-    public init(atlas?: SpriteAtlas[], animations?: AnimationInfo[], defaultAnim?: string, playContainer?: Node) {
-        if (atlas) this.spriteAtlas = atlas;
-        if (animations) this.animations = animations;
-        if (defaultAnim) this.defaultAnim = defaultAnim;
-        if (playContainer) this.playContainer = playContainer;
+    public init(args?: {
+        atlas?: SpriteAtlas[],
+        animations?: AnimationInfo[],
+        defaultAnim?: string,
+        playContainer?: Node
+    }) {
+        if (args.atlas) this.spriteAtlas = args.atlas;
+        if (args.animations) this.animations = args.animations;
+        if (args.defaultAnim) this.defaultAnim = args.defaultAnim;
+        if (args.playContainer) this.playContainer = args.playContainer;
         this._container = this.playContainer ? this.playContainer.getComponent(Sprite) : null;
         this._animDic.clear();
 
