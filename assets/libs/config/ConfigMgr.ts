@@ -1,6 +1,6 @@
 import { _decorator, Component, JsonAsset, Node } from 'cc';
 const { ccclass, property } = _decorator;
-import * as cfg from "db://assets/Scripts/Config/schema";
+import * as cfg from "db://assets/Scripts/Game/Config/schema";
 
 /**
  * 表管理器
