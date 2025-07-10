@@ -195,12 +195,16 @@ export class FrameAnimator extends Component {
         defaultAnim?: string,
         playContainer?: Node
     }) {
-        if (args.atlas) this.spriteAtlas = args.atlas;
-        if (args.animations) this.animations = args.animations;
-        if (args.defaultAnim) this.defaultAnim = args.defaultAnim;
-        if (args.playContainer) this.playContainer = args.playContainer;
+        if (args) {
+            if (args.atlas) this.spriteAtlas = args.atlas;
+            if (args.animations) this.animations = args.animations;
+            if (args.defaultAnim) this.defaultAnim = args.defaultAnim;
+            if (args.playContainer) this.playContainer = args.playContainer;
+        }
         this._container = this.playContainer ? this.playContainer.getComponent(Sprite) : null;
         this._animDic.clear();
+
+        if (!this.spriteAtlas || this.spriteAtlas.length <= 0) return;
 
         for (const anim of this.animations) {
             if (this._animDic.has(anim.animName)) continue;
@@ -265,8 +269,7 @@ export class FrameAnimator extends Component {
                 this.play({ name: this.previewAnim, speed: this.previewSpeed, loop: true });
                 this._editorInit = true;
             }
-            this.tick(dt);
         }
+        this.tick(dt);
     }
-
 }
