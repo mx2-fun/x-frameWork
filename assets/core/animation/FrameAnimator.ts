@@ -215,6 +215,12 @@ export class FrameAnimator extends Component {
                     const animFrames = frames.filter(frame => frame.name.startsWith(anim.animName));
                     anim.frames.push(...animFrames);
                 }
+                //手动重新排序，根据最后两位数字，格式为00-99
+                anim.frames.sort((a, b) => {
+                    const aNum = parseInt(a.name.slice(-2));
+                    const bNum = parseInt(b.name.slice(-2));
+                    return aNum - bNum;
+                });
             }
             this._animDic.set(anim.animName, anim);
         }
@@ -258,6 +264,7 @@ export class FrameAnimator extends Component {
             }
         }
         this._container.spriteFrame = this._curAnim.frames[this._curIndex];
+        console.log(`Frame: ${this._curIndex}/${this._curAnim.frames.length}`);
     }
 
     private _editorInit: boolean = false;
@@ -269,7 +276,7 @@ export class FrameAnimator extends Component {
                 this.play({ name: this.previewAnim, speed: this.previewSpeed, loop: true });
                 this._editorInit = true;
             }
+            this.tick(dt);
         }
-        this.tick(dt);
     }
 }
