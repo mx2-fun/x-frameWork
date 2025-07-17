@@ -9,6 +9,7 @@ export function RegUIConfig<T extends typeof UIBase>(config: IUIConfig): (ui: T)
             return;
         }
         UIConfigCenter.add(config.id, config);
+        Log.log(`Register UI Config: ${config.name} with ID: ${config.id}`);
     }
 }
 
@@ -22,7 +23,6 @@ export class UIConfigCenter {
             return;
         }
         UIConfigCenter.s_configs.set(id, config);
-        Log.log(`UI Config added with ID: ${id}`);
     }
 
     static get(id: number): IUIConfig | undefined {

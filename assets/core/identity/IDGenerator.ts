@@ -5,7 +5,7 @@ export class IDGenerator {
         this._idMap = new Map<string, number>();
     }
 
-    getID<T>(type: string | (new (...args: any[]) => T)): number {
+    getID<T>(type: string | (Constructor<T>)): number {
         const key = typeof type === "string" ? type : type.name;
         if (!this._idMap.has(key)) {
             this._idMap.set(key, 1);

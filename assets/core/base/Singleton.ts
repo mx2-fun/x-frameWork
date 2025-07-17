@@ -1,5 +1,5 @@
 export class Singleton {
-    constructor() { }
+    protected constructor() { }
 
     public static getIns<T>(this: new (...args: any[]) => T, param?: any): T {
         let Class: any = this;

@@ -215,6 +215,7 @@ export class FrameAnimator extends Component {
                     const animFrames = frames.filter(frame => frame.name.startsWith(anim.animName));
                     anim.frames.push(...animFrames);
                 }
+
                 //手动重新排序，根据最后两位数字，格式为00-99
                 anim.frames.sort((a, b) => {
                     const aNum = parseInt(a.name.slice(-2));
@@ -235,6 +236,7 @@ export class FrameAnimator extends Component {
             return;
         }
 
+        this._finish = false;
         this._curPlaySpd = option?.speed ? option.speed : anim.playSpeed;
         this._frameInterval = 1 / this._curPlaySpd;
         this._curAnim = anim;
@@ -264,7 +266,6 @@ export class FrameAnimator extends Component {
             }
         }
         this._container.spriteFrame = this._curAnim.frames[this._curIndex];
-        console.log(`Frame: ${this._curIndex}/${this._curAnim.frames.length}`);
     }
 
     private _editorInit: boolean = false;
