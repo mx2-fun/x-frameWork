@@ -398,6 +398,9 @@ export class FrameAnimator extends Component {
             }
         }
         this._container.spriteFrame = this._curAnim.frames[this._curIndex];
+        if (EDITOR) {
+            Log.log(`播放动画: ${this._curAnim.animName}, 当前帧: ${this._curIndex}/${this._curAnim.frames.length}, 播放速度: ${this._curPlaySpd}帧/秒`);
+        }
     }
 
     private _editorInit: boolean = false;
