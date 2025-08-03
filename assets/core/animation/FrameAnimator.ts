@@ -1,7 +1,22 @@
-import { _decorator, CCBoolean, CCFloat, CCString, Component, Node, Sprite, SpriteAtlas, SpriteFrame } from 'cc';
+import { _decorator, CCBoolean, ccenum, CCFloat, CCString, Component, Enum, JsonAsset, Node, Sprite, SpriteAtlas, SpriteFrame } from 'cc';
 import { EDITOR } from 'cc/env';
 import { Log } from 'db://x-framework/core/log/Log';
-const { ccclass, property, executeInEditMode } = _decorator;
+const { ccclass, property, executeInEditMode, disallowMultiple } = _decorator;
+
+enum Role {
+    None = 0,
+    Archer = 101,
+    Sword = 201,
+    Cavalier = 301
+}
+Enum(Role);
+
+enum Animation {
+    idle = "idle",
+    move = "move",
+    attack = "attack",
+    dead = "dead"
+}
 
 @ccclass('AnimationInfo')
 export class AnimationInfo {
@@ -12,7 +27,7 @@ export class AnimationInfo {
     @property({ serializable: true })
     private _loop: boolean = false;
 
-    @property({ type: CCString, tooltip: "动画名称" })
+    @property({ displayName: "动画名称", type: CCString, tooltip: "动画名称" })
     public get animName(): string {
         return this._animName;
     }
@@ -23,7 +38,7 @@ export class AnimationInfo {
         this._animName = value;
     }
 
-    @property({ type: CCFloat, tooltip: "播放速度,单位:帧/秒" })
+    @property({ displayName: "播放速度", type: CCFloat, tooltip: "播放速度,单位:帧/秒" })
     public get playSpeed(): number {
         return this._playSpeed;
     }
@@ -34,7 +49,7 @@ export class AnimationInfo {
         this._playSpeed = value;
     }
 
-    @property({ type: CCBoolean, tooltip: "是否循环播放" })
+    @property({ displayName: "循环播放", type: CCBoolean, tooltip: "是否循环播放" })
     public get loop(): boolean {
         return this._loop;
     }
@@ -70,6 +85,7 @@ export class AnimationInfo {
 
 @ccclass('FrameAnimator')
 @executeInEditMode
+@disallowMultiple(true)
 export class FrameAnimator extends Component {
     @property({ serializable: true })
     private _spriteAtals: SpriteAtlas[] = [];
@@ -85,8 +101,19 @@ export class FrameAnimator extends Component {
     private _previewAnim: string = "";
     @property({ serializable: true })
     private _previewSpeed: number = 30;
+    @property({ serializable: true })
+    private _asset: JsonAsset = null;
+    @property({ serializable: true })
+    private _role: Role = Role.None; // 角色类型
+    @property({ serializable: true })
+    private _btn_load: boolean = false;
 
-    @property({ type: [SpriteAtlas], tooltip: "动画所在图集" })
+    @property({
+        displayName: "动画图集",
+        group: { name: "资源", id: "0", displayOrder: 0 },
+        type: [SpriteAtlas],
+        tooltip: "动画所在图集"
+    })
     public get spriteAtlas(): SpriteAtlas[] {
         return this._spriteAtals;
     }
@@ -97,7 +124,12 @@ export class FrameAnimator extends Component {
         this._spriteAtals = value;
     }
 
-    @property({ type: [AnimationInfo], tooltip: "动画信息" })
+    @property({
+        displayName: "动画信息",
+        group: { name: "资源", id: "0", displayOrder: 1 },
+        type: [AnimationInfo],
+        tooltip: "动画信息"
+    })
     public get animations(): AnimationInfo[] {
         return this._animations;
     }
@@ -108,7 +140,12 @@ export class FrameAnimator extends Component {
         this._animations = value;
     }
 
-    @property({ type: CCString, tooltip: "默认动画名称" })
+    @property({
+        displayName: "默认动画名称",
+        group: { name: "设置", id: "0", displayOrder: 0 },
+        type: CCString,
+        tooltip: "默认动画名称"
+    })
     public get defaultAnim(): string {
         return this._defaultAnim;
     }
@@ -119,7 +156,12 @@ export class FrameAnimator extends Component {
         this._defaultAnim = value;
     }
 
-    @property({ type: Node, tooltip: "播放动画的容器节点" })
+    @property({
+        displayName: "动画容器",
+        group: { name: "设置", id: "0", displayOrder: 1 },
+        type: Node,
+        tooltip: "播放动画的容器节点"
+    })
     public get playContainer(): Node | null {
         return this._playContainer;
     }
@@ -130,7 +172,12 @@ export class FrameAnimator extends Component {
         this._playContainer = value;
     }
 
-    @property({ type: Boolean, tooltip: "预览动画" })
+    @property({
+        displayName: "预览",
+        group: { name: "预览", id: "0", displayOrder: 0 },
+        type: Boolean,
+        tooltip: "预览动画"
+    })
     public get preview(): boolean {
         return this._preview;
     }
@@ -142,6 +189,90 @@ export class FrameAnimator extends Component {
     }
 
     @property({
+        displayName: "动画表资源",
+        group: { name: "预览", id: "0", displayOrder: 1 },
+        type: JsonAsset,
+        tooltip: "动画表资源",
+        visible() {
+            return this.preview && EDITOR;
+        },
+    })
+    public get asset(): JsonAsset {
+        return this._asset;
+    }
+    public set asset(value: JsonAsset) {
+        if (this._asset === value) {
+            return;
+        }
+        this._asset = value;
+    }
+
+    @property({
+        displayName: "角色类型",
+        group: { name: "预览", id: "0", displayOrder: 2 },
+        type: Role,
+        tooltip: "动画角色",
+        visible() {
+            return this.preview && EDITOR;
+        },
+    })
+    public get role(): Role {
+        return this._role;
+    }
+    public set role(value: Role) {
+        if (this._role === value) {
+            return;
+        }
+        this._role = value;
+    }
+
+    @property({
+        displayName: "读取",
+        group: { name: "预览", id: "0", displayOrder: 5 },
+        type: CCBoolean,
+        tooltip: "读取",
+        visible() {
+            return this.preview && EDITOR && this._asset && this._role != Role.None;
+        },
+    })
+    public get btn_load(): boolean {
+        return this._btn_load;
+    }
+    public set btn_load(value: boolean) {
+        if (this._btn_load === value) {
+            return;
+        }
+        if (value) {
+            if (EDITOR && this._asset) {
+                const str = JSON.stringify(this._asset);
+                if (!str) Log.log(`表数据解析失败`);
+                const data = JSON.parse(str).json;
+                if (!data || !Array.isArray(data)) {
+                    Log.log(`表数据格式错误`);
+                    return;
+                }
+                Log.log(`表数据解析完成`);
+                if (data) {
+                    this.animations = [];
+                    const animData = data.find((cfgData: any) => cfgData.id === this.role);
+                    if (!animData) return; // 只加载当前角色的动画
+                    for (const anim of animData.anim) {
+                        const animationInfo = new AnimationInfo();
+                        animationInfo.animName = anim.name;
+                        animationInfo.playSpeed = anim.speed || 30; // 默认播放速度为30
+                        animationInfo.loop = anim.loop || false; // 默认不循环
+                        this.animations.push(animationInfo);
+                    }
+                }
+                this.init();
+                Log.log(`读取【${Role[this.role]}】角色动画数据完成`);
+            }
+        }
+    }
+
+    @property({
+        displayName: "预览动画名称",
+        group: { name: "预览", id: "0", displayOrder: 3 },
         type: CCString,
         tooltip: "预览动画名称(找不到为空的话播放默认动画)",
         visible() {
@@ -160,6 +291,8 @@ export class FrameAnimator extends Component {
     }
 
     @property({
+        displayName: "预览动画速度",
+        group: { name: "预览", id: "0", displayOrder: 4 },
         type: CCFloat,
         tooltip: "预览动画播放速度",
         visible() {
@@ -225,7 +358,6 @@ export class FrameAnimator extends Component {
             }
             this._animDic.set(anim.animName, anim);
         }
-
     }
 
     public play(option?: { name?: string, onComplete?: () => void, loop?: boolean, speed?: number }) {
