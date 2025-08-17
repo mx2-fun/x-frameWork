@@ -76,10 +76,9 @@ export class EventMgr extends Singleton {
         let events = this.m_events.get(event);
         if (!events || events.length <= 0) return;
 
-        let evt: IEvent = Object.assign(new (event as any)(), args);
         for (let i = events.length - 1; i >= 0; i--) {
             let event = events[i];
-            event.callBack.call(event.target, evt);
+            event.callBack.call(event.target, args);
             if (event.isOnce) {
                 events.splice(i, 1);
             }
