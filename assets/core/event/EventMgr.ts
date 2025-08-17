@@ -1,11 +1,15 @@
+import { Constructor } from "../base/Define";
 import { Singleton } from "../base/Singleton";
 
-interface IEvent {
-    name: string;
+interface IEventListener {
+    typedEvent: IEvent;
     callBack: Function;
     target: any,
     isOnce: boolean;
 }
+
+export interface IEvent { }
+
 
 /**
  * 事件管理器
@@ -17,41 +21,42 @@ interface IEvent {
  */
 export class EventMgr extends Singleton {
 
-    private m_events: Map<string, IEvent[]> = new Map<string, IEvent[]>(); //所有事件
+    private m_events: Map<Constructor<IEvent>, IEventListener[]> = new Map<Constructor<IEvent>, IEventListener[]>(); //所有事件
 
     constructor() {
         super();
-        this.m_events = new Map<string, IEvent[]>();
+        this.m_events = new Map<Constructor<IEvent>, IEventListener[]>();
     }
 
-    public on(name: string, callBack: Function, target: any, isOnce: boolean = false): void {
-        let events = this.m_events.get(name);
-        if (!events) {
-            events = [];
-            this.m_events.set(name, events);
+    public on<T extends IEvent>(event: Constructor<T>, callBack: (event: T) => void, target: any, isOnce: boolean = false): void {
+        let listeners = this.m_events.get(event);
+        if (!listeners) {
+            listeners = [];
+            this.m_events.set(event, listeners);
         }
 
-        let event: IEvent = {
-            name: name,
+        let listener: IEventListener = {
+            typedEvent: event,
             callBack: callBack,
             target: target,
             isOnce: isOnce
         };
-        events.push(event);
+        listeners.push(listener);
     }
 
-    public once(name: string, callBack: Function, target: any): void {
-        this.on(name, callBack, target, true);
+    public once<T extends IEvent>(event: Constructor<T>, callBack: (event: T) => void, target: any): void {
+        this.on(event, callBack, target, true);
     }
 
-    public off(name: string, target: any): void {
-        if (!this.m_events.has(name)) return;
-        let events = this.m_events.get(name);
-        if (!events || events.length <= 0) return;
+    public off<T extends IEvent>(event: Constructor<T>, target: any): void {
+        if (!this.m_events.has(event)) return;
 
-        for (let i = events.length - 1; i >= 0; i--) {
-            if (events[i].target === target) {
-                events.splice(i, 1);
+        let listeners = this.m_events.get(event);
+        if (!listeners || listeners.length <= 0) return;
+
+        for (let i = listeners.length - 1; i >= 0; i--) {
+            if (listeners[i].target === target) {
+                listeners.splice(i, 1);
             }
         }
     }
@@ -66,14 +71,15 @@ export class EventMgr extends Singleton {
         });
     }
 
-    public emit(name: string, ...args: any[]): void {
-        if (!this.m_events.has(name)) return;
-        let events = this.m_events.get(name);
+    public emit<T extends IEvent>(event: Constructor<T>, args: Partial<T>): void {
+        if (!this.m_events.has(event)) return;
+        let events = this.m_events.get(event);
         if (!events || events.length <= 0) return;
 
+        let evt: IEvent = Object.assign(new (event as any)(), args);
         for (let i = events.length - 1; i >= 0; i--) {
             let event = events[i];
-            event.callBack.apply(event.target, args);
+            event.callBack.call(event.target, evt);
             if (event.isOnce) {
                 events.splice(i, 1);
             }
